@@ -46,6 +46,16 @@ export function search(query, docs, limit = 4) {
   }).filter(d => d.score > 0).sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
+// Small CPU models have a short memory (2048 tokens) and read slowly, so trim the prompt.
+export function fitMessages(messages) {
+  const [first, ...rest] = messages, last = rest.pop();
+  return [
+    { ...first, content: first.content.slice(0, 1800) },
+    ...rest.slice(-2).map(m => ({ ...m, content: m.content.slice(0, 300) })),
+    ...(last ? [{ ...last, content: last.content.slice(0, 1800) }] : []),
+  ];
+}
+
 /* ---------- Agent router (English + Roman Urdu) ---------- */
 const RULES = [
   ['coder', /\b(code|coding|debug|bug|error|python|javascript|html|css|function|script|program)\b/i],

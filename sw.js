@@ -1,6 +1,6 @@
 // Offline support. App files: network first. Pinned CDN libraries: cache first.
-const CACHE = 'hassan-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'agents.js', 'lib.js', 'store.js', 'llm.js', 'llm-worker.js', 'research.js', 'files.js', 'orb.js', 'sandbox.html', 'manifest.json', 'icon-192.png'];
+const CACHE = 'hassan-v2';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'agents.js', 'lib.js', 'store.js', 'llm.js', 'llm-worker.js', 'cpu.js', 'research.js', 'files.js', 'orb.js', 'sandbox.html', 'manifest.json', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('hassan-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

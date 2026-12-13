@@ -31,6 +31,13 @@ test('backtest has no look-ahead: a one-day spike earns nothing', () => {
   const p = [...Array(10).fill(100), 200, 100, 100, 100];
   assert.ok(L.backtest(p, 2, 5, 0).strategy <= 0);
 });
+test('CPU prompt is trimmed but keeps the question', () => {
+  const long = c => c.repeat(9000);
+  const out = L.fitMessages([{ role: 'system', content: long('s') }, ...Array(6).fill({ role: 'user', content: long('h') }), { role: 'user', content: 'sawal' }]);
+  assert.equal(out.length, 4);
+  assert.equal(out.at(-1).content, 'sawal');
+  assert.ok(out.reduce((a, m) => a + m.content.length, 0) < 3000);
+});
 test('business', () => {
   assert.equal(L.business.breakEven({ fixed: 1000, price: 50, variable: 30 })['Units bechne honge'], 50);
   assert.equal(L.business.loan({ amount: 1200, rate: 0, months: 12 })['Monthly qist'], 100);

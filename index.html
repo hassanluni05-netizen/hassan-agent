@@ -98,7 +98,8 @@
 
 <section id="setup" class="tab">
   <h2>AI model (free, phone ke andar)</h2>
-  <p class="note">Pehli dafa 0.3 se 1.5 GB download hoga. Wi-Fi use karein. Latest Chrome aur WebGPU chahiye.</p>
+  <p class="note">Pehli dafa 270 MB se 1.5 GB download hoga. Wi-Fi use karein. CPU models ko WebGPU nahi chahiye.</p>
+  <p class="warn" id="gpuNote">WebGPU check ho raha hai...</p>
   <select id="model"></select>
   <button id="load">Model load karo</button>
   <progress id="prog" max="1" value="0" hidden></progress>
@@ -113,6 +114,7 @@
   <ul>
     <li>Model ke baghair: calculator, memory, tasks, research search, files parhna, code run, market indicators, business tools.</li>
     <li>Model ke saath: AI chat, agents, AI plan, AI debug, khulasa.</li>
+    <li>CPU model par lambi file ya history ka sirf shuru ka hissa padha jata hai, aur jawab chhota hota hai.</li>
     <li>Chhote models ghaltiyan karte hain. Ahem baat khud check karein.</li>
     <li>Mic: Chrome awaaz ko Google ke server par bhej sakta hai.</li>
   </ul>

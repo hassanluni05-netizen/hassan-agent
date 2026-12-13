@@ -1,5 +1,10 @@
-// Two free brains: WebLLM (model runs inside this browser) or your own local server.
+// Three free brains: WebLLM (GPU), wllama (CPU, any recent phone) or your own local server.
+import { CPU_MODELS, loadCPU } from './cpu.js';
+import { fitMessages } from './lib.js';
 const CDN = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js';
+
+export { CPU_MODELS };
+export const hasWebGPU = async () => !!(await navigator.gpu?.requestAdapter().catch(() => null));
 
 export const MODELS = [
   ['Qwen2.5-0.5B-Instruct-q4f16_1-MLC', 'Lite: Qwen 0.5B (kamzor phone)'],
@@ -8,11 +13,16 @@ export const MODELS = [
   ['Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC', 'Coder: Qwen Coder 1.5B'],
 ];
 
-let engine = null, worker = null, server = null, abort = null;
-export const ready = () => !!(engine || server);
-export const label = () => server ? `Local server: ${server.model}` : engine ? engine.modelName : 'AI model load nahi';
+let cpu = null, engine = null, worker = null, server = null, abort = null;
+export const ready = () => !!(cpu || engine || server);
+export const label = () => server ? `Local server: ${server.model}` : cpu ? cpu.name : engine ? engine.modelName : 'AI model load nahi';
 
 export async function loadBrowserModel(id, onProgress) {
+  if (id.startsWith('cpu:')) {
+    unload();
+    cpu = await loadCPU(id, onProgress);
+    return;
+  }
   if (!navigator.gpu) throw new Error('Is browser mein WebGPU nahi. Android par latest Chrome use karein.');
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) throw new Error('WebGPU adapter nahi mila. Ye phone on-device model nahi chala sakta.');
@@ -35,7 +45,8 @@ export async function useServer(url, model) {
 
 export function unload() {
   worker?.terminate();
-  worker = engine = server = null;
+  cpu?.exit();
+  cpu = worker = engine = server = null;
 }
 
 export function stop() {
@@ -45,6 +56,10 @@ export function stop() {
 
 export async function generate(messages, onText = () => {}) {
   let out = '';
+  if (cpu) {
+    abort = new AbortController();
+    return cpu.generate(fitMessages(messages), onText, abort.signal);
+  }
   if (engine) {
     const stream = await engine.chat.completions.create({ messages, stream: true, temperature: .6, max_tokens: 800 });
     for await (const c of stream) { out += c.choices[0]?.delta?.content || ''; onText(out); }

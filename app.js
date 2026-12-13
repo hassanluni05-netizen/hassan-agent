@@ -333,7 +333,7 @@ $('invMake').onclick = safe(() => {
 $('invPrint').onclick = () => window.print();
 
 /* ---------- Setup ---------- */
-$('model').append(...llm.MODELS.map(([v, t]) => new Option(t, v)));
+$('model').append(...[...llm.CPU_MODELS, ...llm.MODELS].map(([v, t]) => new Option(t, v)));
 $('load').onclick = async () => {
   $('load').disabled = true; $('prog').hidden = false;
   try {
@@ -344,7 +344,16 @@ $('load').onclick = async () => {
   $('load').disabled = false; $('prog').hidden = true; status();
 };
 $('sUse').onclick = safe(async () => { await llm.useServer($('sUrl').value, $('sModel').value); status(); $('loadMsg').textContent = 'Server connect ho gaya.'; });
-try { $('model').value = localStorage.getItem('model') || llm.MODELS[0][0]; } catch {}
+const gpu = await llm.hasWebGPU();
+if (gpu) $('gpuNote').hidden = true;
+let saved = null;
+try { saved = localStorage.getItem('model'); } catch {}
+if (!gpu) {
+  // GPU models cannot run here, so grey them out and keep a CPU model selected.
+  for (const o of $('model').options) if (!o.value.startsWith('cpu:')) { o.disabled = true; o.text += ' (WebGPU chahiye)'; }
+  $('gpuNote').textContent = 'Is phone par WebGPU nahi. CPU model use hoga: chalta hai, lekin jawab dheere aata hai.';
+}
+$('model').value = saved && (gpu || saved.startsWith('cpu:')) ? saved : gpu ? llm.MODELS[0][0] : 'cpu:qwen';
 
 /* ---------- Start ---------- */
 (await db.all('chat')).slice(-30).forEach(m => bubble(m.role, m.content));

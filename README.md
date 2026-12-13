@@ -10,7 +10,7 @@ Personal AI agent jo Android phone ke browser mein chalta hai. Koi paid API, key
 4. **Website on karein.** Repository **Settings > Pages**. "Source" mein **Deploy from a branch**, branch **main**, folder **/(root)**, **Save**.
 5. **App kholein.** 1-3 minute baad `https://AAPKA-USERNAME.github.io/hassan-agent/` kholein.
 6. **Install karein.** Chrome menu (⋮) > **Add to Home screen**.
-7. **AI load karein.** App mein ⚙️ **Setup** > "Lite" model > **Model load karo** (Wi-Fi par). Chal jaye to bara model try karein.
+7. **AI load karein.** App mein ⚙️ **Setup** > model chunein > **Model load karo** (Wi-Fi par). WebGPU na ho (jaise Android 9 phones) to **CPU: Qwen 0.5B** khud select hota hai; wo slow ho to **SmolLM2** try karein.
 
 Agar GitHub upload page phone par masla kare to Chrome menu se **Desktop site** on karein.
 
@@ -22,6 +22,7 @@ Agar GitHub upload page phone par masla kare to Chrome menu se **Desktop site** 
 | app.js | Buttons aur tabs ko jorta hai |
 | orb.js | 3D animated orb |
 | llm.js, llm-worker.js | AI model chalata hai |
+| cpu.js | WebGPU ke baghair CPU par AI (wllama) |
 | agents.js | Specialist agents aur Team mode |
 | store.js | Long-term memory (phone mein) |
 | files.js | PDF aur files parhta hai |
@@ -39,7 +40,8 @@ Agar GitHub upload page phone par masla kare to Chrome menu se **Desktop site** 
 
 ## Hadein (sach sach)
 
-- AI chat ke liye WebGPU wala phone chahiye. Purane ya kam RAM phone par model load nahi hoga; baqi tools phir bhi chalenge.
+- WebGPU ke baghair CPU model chalta hai lekin dheere. Bohat kam RAM par load fail ho sakta hai.
+- Android 9 par Chrome ko naye updates nahi milte; Chrome ko aakhri dastiyab version par update rakhein.
 - Chhote models ghaltiyan karte hain, khaas kar Roman Urdu aur coding mein.
 - Research poora web search nahi. Live stock price nahi. Forex ECB ka daily rate hai. Stocks aur gold ke liye CSV dein.
 - Scanned PDF (OCR), images aur Word/Excel files support nahi.
@@ -61,4 +63,4 @@ Termux mein llama.cpp ka `llama-server` chala kar Setup > Advanced mein `http://
 
 ## Credits
 
-WebLLM (Apache-2.0), PDF.js (Apache-2.0), Pyodide (MPL-2.0). Har AI model ki apni license hai (Qwen: Apache-2.0, Llama: Llama Community License). HASSAN@ ka code: MIT.
+wllama (MIT), WebLLM (Apache-2.0), PDF.js (Apache-2.0), Pyodide (MPL-2.0). Har AI model ki apni license hai (Qwen 0.5B aur SmolLM2: Apache-2.0, Llama: Llama Community License). HASSAN@ ka code: MIT.
