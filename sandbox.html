@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Runs user/AI code. Loaded with sandbox="allow-scripts" only, so it cannot read HASSAN@ memory. -->
+<script>
+const PY = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const JS_WORKER = `
+  const show = v => { try { return typeof v === 'string' ? v : v instanceof Error ? v.stack || String(v) : JSON.stringify(v) ?? String(v); } catch { return String(v); } };
+  for (const k of ['log','info','warn','error']) console[k] = (...a) => postMessage({ out: a.map(show).join(' ') });
+  onmessage = async e => {
+    try { const r = await new (async()=>{}).constructor(e.data)(); if (r !== undefined) console.log(r); postMessage({ done: true }); }
+    catch (err) { postMessage({ out: show(err), failed: true, done: true }); }
+  };`;
+const PY_WORKER = `
+  onmessage = async e => {
+    try {
+      postMessage({ status: 'Python load ho raha hai (pehli dafa internet chahiye)...' });
+      const { loadPyodide } = await import('${PY}pyodide.mjs');
+      const py = await loadPyodide({ indexURL: '${PY}' });
+      py.setStdout({ batched: s => postMessage({ out: s }) });
+      py.setStderr({ batched: s => postMessage({ out: s }) });
+      await py.loadPackagesFromImports(e.data);
+      postMessage({ status: 'Chal raha hai...' });
+      const r = await py.runPythonAsync(e.data);
+      if (r !== undefined) postMessage({ out: String(r) });
+      postMessage({ done: true });
+    } catch (err) { postMessage({ out: String(err.message || err), failed: true, done: true }); }
+  };`;
+let worker, timer;
+onmessage = e => {
+  if (e.source !== parent) return;
+  worker?.terminate(); clearTimeout(timer);
+  const { lang, code } = e.data;
+  if (lang === 'stop') return;
+  const src = lang === 'python' ? PY_WORKER : JS_WORKER;
+  // Pyodide needs a module worker; inside an opaque-origin sandbox that only starts from a data: URL.
+  worker = lang === 'python'
+    ? new Worker('data:text/javascript;charset=utf-8,' + encodeURIComponent(src), { type: 'module' })
+    : new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  const send = m => parent.postMessage(m, '*');
+  const finish = () => { clearTimeout(timer); worker.terminate(); };
+  const limit = lang === 'python' ? 90 : 10;
+  timer = setTimeout(() => { send({ out: `Time limit ${limit}s khatam, code rok diya.`, failed: true, done: true }); worker.terminate(); }, limit * 1000);
+  worker.onmessage = m => { send(m.data); if (m.data.done) finish(); };
+  worker.onerror = m => { send({ out: m.message || 'Worker error', failed: true, done: true }); finish(); };
+  worker.postMessage(code);
+};
+parent.postMessage({ ready: true }, '*');
+</script>

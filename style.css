@@ -1,0 +1,57 @@
+:root{color-scheme:dark;--bg:#05070f;--card:rgba(20,30,55,.72);--line:rgba(90,200,255,.22);--ink:#e6f4ff;--dim:#8fa6bf;--a:#3fe0ff;--b:#9b6bff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100dvh;overflow-x:hidden}
+body::before{content:"";position:fixed;left:-50%;right:-50%;bottom:-10%;height:55%;z-index:-1;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/40px 40px;transform:perspective(420px) rotateX(62deg);opacity:.5;mask-image:linear-gradient(transparent,#000)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px}
+h1{margin:0;font-size:20px;letter-spacing:.28em}h1 span{color:var(--a);text-shadow:0 0 12px var(--a)}
+h2{font-size:17px;margin:18px 0 8px}
+#status{margin:0;font-size:12px;color:var(--dim);text-align:right}
+main{max-width:720px;margin:auto;padding:0 16px 90px}
+.tab{display:none}.tab.on{display:block}
+.stage{text-align:center;perspective:700px}
+#orb{width:100%;height:230px;display:block}
+#agentName{margin:-8px 0 8px;font-size:12px;color:var(--a);letter-spacing:.15em;text-transform:uppercase}
+input,textarea,select,button,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-width:100%}
+input,textarea{width:100%}
+input[type=checkbox]{width:auto}
+textarea{resize:vertical}
+button,.btn{cursor:pointer;display:inline-block}
+button:active{transform:scale(.96)}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--a)}
+.row{display:flex;gap:8px;margin:8px 0;align-items:center;flex-wrap:wrap}
+.row>input{flex:1;min-width:140px}
+.row label{display:flex;align-items:center;gap:6px;font-size:14px}.row label input{width:76px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:13px;align-items:center}
+.chips select,.chips button{padding:5px 8px}
+#send{display:flex;gap:8px;align-items:flex-end}
+#send textarea{flex:1;min-width:0}
+#go{background:linear-gradient(135deg,var(--a),var(--b));color:#03060d;font-weight:700;border:0}
+#mic.on{background:#c0264b}
+.msg,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.msg.user{margin-left:14%;background:rgba(90,60,190,.45)}
+.msg small{display:block;color:var(--a);font-size:11px;white-space:normal}
+a{color:var(--a)}
+pre{background:#02040a;border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto;white-space:pre;font-size:13px}
+.out{min-height:70px;max-height:260px;white-space:pre-wrap}
+#cCode{font-family:ui-monospace,monospace;font-size:13px}
+.list{list-style:none;padding:0}
+.list li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+.list li span{flex:1;min-width:0}.list li button{padding:4px 10px}
+.done span{text-decoration:line-through;color:var(--dim)}
+.note{font-size:13px;color:var(--dim)}
+.warn{font-size:13px;border-left:3px solid #ffb02e;padding-left:8px}
+.stats{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.stats dt{color:var(--dim)}.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#chart{width:100%;height:220px}
+.c1{color:#3fe0ff}.c2{color:#ffb02e}.c3{color:#ff5fa2}
+progress{width:100%}
+#model,#tool,#invTo,#invItems,#sUrl,#sModel{display:block;width:100%;margin:8px 0}
+#invoice table{width:100%;border-collapse:collapse}#invoice td,#invoice th{border-bottom:1px solid var(--line);padding:4px;text-align:right}#invoice td:first-child,#invoice th:first-child{text-align:left}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(5,8,18,.96);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-width:0;background:none;border:0;padding:4px 0;font-size:18px}
+nav span{display:block;font-size:10px;color:var(--dim)}
+nav button.on span{color:var(--a)}
+@media print{body{background:#fff;color:#000}body::before,header,nav,main>section>:not(#invoice){display:none!important}.tab{display:none!important}#business{display:block!important}#invoice td,#invoice th{border-color:#999}.card{box-shadow:none;background:#fff}}
+#chat #send{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));background:var(--bg);padding:6px 0;z-index:2}
+#log .msg{scroll-margin-bottom:140px}

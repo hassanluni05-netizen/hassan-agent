@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https: http://localhost:* http://127.0.0.1:* 'self' blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>HASSAN@</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>HASSAN<span>@</span></h1>
+  <p id="status">AI model load nahi</p>
+</header>
+<main>
+
+<section id="chat" class="tab on">
+  <div class="stage"><canvas id="orb" aria-label="AI orb"></canvas><p id="agentName">Tayyar</p></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="chips">
+    <select id="mode" aria-label="Agent"></select>
+    <label><input type="checkbox" id="speak"> Jawab bolo</label>
+    <select id="lang" aria-label="Voice language"><option value="en-US">English</option><option value="ur-PK">اردو</option><option value="hi-IN">Hindi/Urdu</option></select>
+    <button id="clearChat">Chat saaf</button>
+  </div>
+  <form id="send">
+    <button type="button" id="mic" aria-label="Mic">🎤</button>
+    <textarea id="input" rows="1" placeholder="HASSAN@ se poochein..."></textarea>
+    <button id="go">Send</button>
+  </form>
+</section>
+
+<section id="research" class="tab">
+  <h2>Web research</h2>
+  <form id="rForm" class="row"><input id="rQuery" placeholder="Topic likhein (English behtar)" required><button>Search</button></form>
+  <div class="chips" id="rSources"></div>
+  <p class="note">Sirf Wikipedia, Stack Overflow aur Hacker News. Ye poora Google search nahi hai.</p>
+  <button id="rSum" hidden>AI se khulasa</button>
+  <div id="rOut"></div>
+</section>
+
+<section id="code" class="tab">
+  <h2>Coding aur debugging</h2>
+  <div class="row"><select id="cLang"><option value="js">JavaScript</option><option value="python">Python</option></select><button id="cRun">▶ Run</button><button id="cStop">Stop</button></div>
+  <textarea id="cCode" rows="11" spellcheck="false" autocapitalize="off" placeholder="console.log('Hello HASSAN@')"></textarea>
+  <pre id="cOut" class="out"></pre>
+  <div class="row"><button id="cDebug">AI debug</button><button id="cExplain">AI samjhao</button></div>
+  <p class="note">Code alag sandbox mein chalta hai; aap ki memory tak nahi pahunch sakta.</p>
+  <div id="iframeHost" hidden></div>
+</section>
+
+<section id="files" class="tab">
+  <h2>PDF aur file analysis</h2>
+  <input type="file" id="fInput" multiple>
+  <p id="fStatus" class="note">PDF (text wali), TXT, MD, CSV, JSON, code. Max 15 MB. File phone se bahar nahi jati.</p>
+  <ul id="fList" class="list"></ul>
+  <div id="fView"></div>
+</section>
+
+<section id="memory" class="tab">
+  <h2>Tasks aur planning</h2>
+  <form id="tForm" class="row"><input id="tText" placeholder="Task ya goal" required><button>Add</button><button type="button" id="tPlan">AI plan</button></form>
+  <ul id="tList" class="list"></ul>
+  <h2>Long-term memory</h2>
+  <form id="mForm" class="row"><input id="mText" placeholder="Jaise: mera naam Hassan hai" required><button>Yaad rakho</button></form>
+  <input id="mSearch" placeholder="Memory mein dhoondein">
+  <ul id="mList" class="list"></ul>
+  <div class="row"><button id="mExport">Backup download</button><label class="btn">Restore<input type="file" id="mImport" accept=".json" hidden></label></div>
+</section>
+
+<section id="market" class="tab">
+  <h2>Stock / Forex research</h2>
+  <p class="warn">Sirf education aur research. Ye financial advice nahi, aur koi real trade nahi hoti.</p>
+  <div class="row"><select id="fxBase"></select><select id="fxQuote"></select><button id="fxLoad">Forex data</button></div>
+  <label class="btn">Stock / gold CSV kholein<input type="file" id="pCsv" accept=".csv" hidden></label>
+  <p id="pInfo" class="note">Forex: ECB daily rate (live nahi). Stocks aur gold ke liye CSV dein (Date, Close).</p>
+  <canvas id="chart" height="220"></canvas>
+  <p class="note"><b class="c1">■ Price</b> <b class="c2">■ SMA 20</b> <b class="c3">■ SMA 50</b></p>
+  <dl id="pStats" class="stats"></dl>
+  <div class="row"><label>Fast <input id="bFast" type="number" value="10"></label><label>Slow <input id="bSlow" type="number" value="30"></label><label>Cost % <input id="bCost" type="number" value="0.1" step="0.05"></label><button id="bRun">Backtest</button></div>
+  <dl id="bOut" class="stats"></dl>
+</section>
+
+<section id="business" class="tab">
+  <h2>Business tools</h2>
+  <select id="tool"></select>
+  <form id="bizForm"></form>
+  <dl id="bizOut" class="stats"></dl>
+  <h2>Invoice</h2>
+  <input id="invTo" placeholder="Customer ka naam">
+  <textarea id="invItems" rows="4" placeholder="Har line: item, qty, price&#10;T-shirt, 3, 800"></textarea>
+  <div class="row"><label>Tax % <input id="invTax" type="number" value="0"></label><button id="invMake">Invoice banao</button><button id="invPrint" hidden>Print / PDF</button></div>
+  <div id="invoice"></div>
+</section>
+
+<section id="setup" class="tab">
+  <h2>AI model (free, phone ke andar)</h2>
+  <p class="note">Pehli dafa 0.3 se 1.5 GB download hoga. Wi-Fi use karein. Latest Chrome aur WebGPU chahiye.</p>
+  <select id="model"></select>
+  <button id="load">Model load karo</button>
+  <progress id="prog" max="1" value="0" hidden></progress>
+  <p id="loadMsg" class="note" role="status"></p>
+  <details>
+    <summary>Advanced: local server (llama.cpp / Ollama)</summary>
+    <input id="sUrl" placeholder="http://127.0.0.1:8080">
+    <input id="sModel" placeholder="model naam (optional)">
+    <button id="sUse">Connect</button>
+  </details>
+  <h2>Kya kaam karta hai</h2>
+  <ul>
+    <li>Model ke baghair: calculator, memory, tasks, research search, files parhna, code run, market indicators, business tools.</li>
+    <li>Model ke saath: AI chat, agents, AI plan, AI debug, khulasa.</li>
+    <li>Chhote models ghaltiyan karte hain. Ahem baat khud check karein.</li>
+    <li>Mic: Chrome awaaz ko Google ke server par bhej sakta hai.</li>
+  </ul>
+</section>
+</main>
+
+<nav>
+  <button data-tab="chat" class="on">🔮<span>Chat</span></button>
+  <button data-tab="research">🔎<span>Research</span></button>
+  <button data-tab="code">💻<span>Code</span></button>
+  <button data-tab="files">📄<span>Files</span></button>
+  <button data-tab="memory">🧠<span>Memory</span></button>
+  <button data-tab="market">📈<span>Market</span></button>
+  <button data-tab="business">💼<span>Biz</span></button>
+  <button data-tab="setup">⚙️<span>Setup</span></button>
+</nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>
