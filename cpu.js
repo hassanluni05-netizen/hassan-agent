@@ -3,9 +3,12 @@
 const CDN = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.7/esm/';
 const HF = 'https://huggingface.co/bartowski/';
 
+export const STALL = { first: 600000, next: 180000 };
+
 export const CPU_MODELS = [
   ['cpu:qwen', 'CPU: Qwen 0.5B (400 MB, behtar)', `${HF}Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf`],
   ['cpu:smol', 'CPU: SmolLM2 360M (270 MB, halka, English)', `${HF}SmolLM2-360M-Instruct-GGUF/resolve/main/SmolLM2-360M-Instruct-Q4_K_M.gguf`],
+  ['cpu:tiny', 'CPU: SmolLM2 135M (sab se tez, kamzor jawab, English)', `${HF}SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf`],
 ];
 
 export async function loadCPU(id, onProgress) {
@@ -30,13 +33,22 @@ export async function loadCPU(id, onProgress) {
     name: label.split(' (')[0],
     async generate(messages, onText, signal) {
       let out = '';
-      try {
-        await wllama.createChatCompletion(messages, {
-          nPredict: 256, useCache: false, abortSignal: signal,
-          sampling: { temp: .6, top_p: .9, penalty_repeat: 1.1 },
-          onNewToken: (token, piece, text) => { out = text; onText(out); },
-        });
-      } catch (e) { if (!signal.aborted) throw e; }
+      let timer, stall;
+      const stalled = new Promise((ok, no) => { stall = no; });
+      // If nothing arrives for this long, the model is treated as crashed.
+      const watch = ms => {
+        clearTimeout(timer);
+        timer = setTimeout(() => stall(Object.assign(new Error('Model ne jawab nahi diya (phone ki memory kam ho sakti hai). Setup mein chhota SmolLM2 135M load karein.'), { name: 'StallError' })), ms);
+      };
+      watch(STALL.first);
+      const run = wllama.createChatCompletion(messages, {
+        nPredict: 160, useCache: false, abortSignal: signal,
+        sampling: { temp: .6, top_p: .9, penalty_repeat: 1.1 },
+        onNewToken: (token, piece, text) => { watch(STALL.next); out = text; onText(out); },
+      });
+      try { await Promise.race([run, stalled]); }
+      catch (e) { if (e.name === 'StallError' || !signal.aborted) throw e; }
+      finally { clearTimeout(timer); }
       return out;
     },
     exit: () => wllama.exit().catch(() => {}),

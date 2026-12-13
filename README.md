@@ -45,6 +45,7 @@ Agar GitHub upload page phone par masla kare to Chrome menu se **Desktop site** 
 - Chhote models ghaltiyan karte hain, khaas kar Roman Urdu aur coding mein.
 - Research poora web search nahi. Live stock price nahi. Forex ECB ka daily rate hai. Stocks aur gold ke liye CSV dein.
 - Scanned PDF (OCR), images aur Word/Excel files support nahi.
+- CPU par jawab ka pehla lafz aane mein kuch minute lag sakte hain. Screen par seconds chalte nazar aate hain. Tez jawab ke liye SmolLM2 135M (kam samajhdar).
 - Voice input Chrome ki service use karta hai: open source ya offline nahi. Urdu awaaz phone par depend karti hai.
 - Code chalane ke liye internet chahiye. Python pehli dafa kai MB download karta hai.
 - App band ho to koi background kaam ya reminder nahi.

@@ -58,29 +58,39 @@ async function send(text) {
   text = text.trim();
   if (!text || busy) return;
   busy = true; $('go').textContent = 'Stop';
-  const history = (await db.all('chat')).slice(-6).map(({ role, content }) => ({ role, content: content.slice(0, 700) }));
   bubble('user', text).box.scrollIntoView({ block: 'nearest' });
-  await db.add('chat', { role: 'user', content: text });
   const out = bubble('assistant', '...', 'HASSAN@');
   orb.set('thinking');
+  const started = Date.now();
+  let waiting = true;
+  const tick = setInterval(() => {
+    const s = Math.round((Date.now() - started) / 1000);
+    if (waiting && s >= 2) out.body.textContent = `Soch raha hoon... ${s}s${llm.isCPU() ? ' (CPU par pehla lafz kuch minute le sakta hai; Stop se rok sakte hain)' : ''}`;
+  }, 1000);
   try {
+    let history = [];
+    // Private tabs can block storage; chat must still work then.
+    try {
+      history = (await db.all('chat')).slice(-6).map(({ role, content }) => ({ role, content: content.slice(0, 700) }));
+      await db.add('chat', { role: 'user', content: text });
+    } catch (e) { console.warn('Chat history save nahi hui', e); }
     let reply = await command(text), sources = [];
     if (reply === null) {
       const res = await ask($('mode').value, text, history, {
-        agent: n => { $('agentName').textContent = n + ' agent'; out.box.firstChild.textContent = n; },
-        text: t => { render(out.body, t); out.box.scrollIntoView({ block: 'nearest' }); },
+        agent: n => { waiting = true; $('agentName').textContent = n + ' agent'; out.box.firstChild.textContent = n; },
+        text: t => { waiting = false; render(out.body, t); out.box.scrollIntoView({ block: 'nearest' }); },
       });
       reply = res.reply; sources = res.sources || [];
     }
     render(out.body, reply || '(khali jawab)');
     for (const [i, s] of sources.entries()) out.box.append(el('small', {}, el('a', { href: s.url, target: '_blank', rel: 'noopener', textContent: `[${i + 1}] ${s.title}` })));
-    await db.add('chat', { role: 'assistant', content: reply });
-    refreshLists();
     say(reply);
+    try { await db.add('chat', { role: 'assistant', content: reply }); refreshLists(); } catch (e) { console.warn(e); }
   } catch (e) {
     render(out.body, '⚠️ ' + e.message);
     orb.set('idle');
   }
+  clearInterval(tick); status();
   busy = false; $('go').textContent = 'Send';
 }
 
@@ -356,7 +366,7 @@ if (!gpu) {
 $('model').value = saved && (gpu || saved.startsWith('cpu:')) ? saved : gpu ? llm.MODELS[0][0] : 'cpu:qwen';
 
 /* ---------- Start ---------- */
-(await db.all('chat')).slice(-30).forEach(m => bubble(m.role, m.content));
+(await db.all('chat').catch(() => [])).slice(-30).forEach(m => bubble(m.role, m.content));
 if (!$('log').children.length) bubble('assistant', 'Assalam o alaikum! Main HASSAN@ hoon. AI chat ke liye ⚙️ Setup mein model load karein.\nAbhi bhi chalega: "yaad rakho mera naam ...", "task: ...", "25*4+10".', 'HASSAN@');
-refreshLists();
+refreshLists().catch(e => console.warn(e));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

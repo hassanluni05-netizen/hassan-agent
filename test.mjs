@@ -36,7 +36,7 @@ test('CPU prompt is trimmed but keeps the question', () => {
   const out = L.fitMessages([{ role: 'system', content: long('s') }, ...Array(6).fill({ role: 'user', content: long('h') }), { role: 'user', content: 'sawal' }]);
   assert.equal(out.length, 4);
   assert.equal(out.at(-1).content, 'sawal');
-  assert.ok(out.reduce((a, m) => a + m.content.length, 0) < 3000);
+  assert.ok(out.reduce((a, m) => a + m.content.length, 0) < 2000);
 });
 test('business', () => {
   assert.equal(L.business.breakEven({ fixed: 1000, price: 50, variable: 30 })['Units bechne honge'], 50);

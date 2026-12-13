@@ -14,6 +14,7 @@ export const MODELS = [
 ];
 
 let cpu = null, engine = null, worker = null, server = null, abort = null;
+export const isCPU = () => !!cpu;
 export const ready = () => !!(cpu || engine || server);
 export const label = () => server ? `Local server: ${server.model}` : cpu ? cpu.name : engine ? engine.modelName : 'AI model load nahi';
 
@@ -58,7 +59,8 @@ export async function generate(messages, onText = () => {}) {
   let out = '';
   if (cpu) {
     abort = new AbortController();
-    return cpu.generate(fitMessages(messages), onText, abort.signal);
+    try { return await cpu.generate(fitMessages(messages), onText, abort.signal); }
+    catch (e) { if (e.name === 'StallError') unload(); throw e; }
   }
   if (engine) {
     const stream = await engine.chat.completions.create({ messages, stream: true, temperature: .6, max_tokens: 800 });

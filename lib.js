@@ -50,9 +50,9 @@ export function search(query, docs, limit = 4) {
 export function fitMessages(messages) {
   const [first, ...rest] = messages, last = rest.pop();
   return [
-    { ...first, content: first.content.slice(0, 1800) },
-    ...rest.slice(-2).map(m => ({ ...m, content: m.content.slice(0, 300) })),
-    ...(last ? [{ ...last, content: last.content.slice(0, 1800) }] : []),
+    { ...first, content: first.content.slice(0, 900) },
+    ...rest.slice(-2).map(m => ({ ...m, content: m.content.slice(0, 160) })),
+    ...(last ? [{ ...last, content: last.content.slice(0, 1200) }] : []),
   ];
 }
 
